@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<meta name="description" content="دفتر أيامك، يوم بيوم">
+<title>يوم بيوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0b0e13;
+    --ink2:#0e131a;
+    --card:#141a23;
+    --card2:#171f29;
+    --gold:#d8b26a;
+    --gold2:#e6c789;
+    --golddim:rgba(216,178,106,.16);
+    --line:rgba(216,178,106,.13);
+    --text:#efe9dd;
+    --muted:#948f85;
+    --ok:#7fbf9a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(120% 55% at 50% -8%, #1c2531 0%, rgba(11,14,19,0) 62%),
+      radial-gradient(90% 40% at 100% 110%, rgba(216,178,106,.07) 0%, rgba(11,14,19,0) 60%),
+      var(--ink);
+    color:var(--text);
+    font-family:'Cairo','Segoe UI',Tahoma,sans-serif;
+    font-weight:400;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:22px 16px 48px}
+
+  /* header */
+  .eyebrow{
+    margin:0 0 6px;font-size:11px;letter-spacing:.28em;color:var(--gold);
+    opacity:.8;text-transform:uppercase;
+  }
+  h1{
+    font-family:'Amiri',serif;font-weight:700;font-size:36px;line-height:1.25;
+    margin:0;color:var(--text);
+    background:linear-gradient(180deg,#f3e6c9,#d3a95f);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .sub{margin:6px 0 0;color:var(--muted);font-size:13px;font-weight:300}
+
+  /* counter */
+  .counter{
+    margin-top:20px;display:flex;align-items:center;gap:14px;
+    background:linear-gradient(180deg,rgba(216,178,106,.09),rgba(216,178,106,.03));
+    border:1px solid var(--line);border-radius:20px;padding:16px 18px;
+  }
+  .cnum{font-family:'Amiri',serif;font-size:38px;line-height:1;color:var(--gold2);white-space:nowrap}
+  .cnum small{font-family:'Cairo',sans-serif;font-size:13px;color:var(--muted);margin-inline-start:4px}
+  .cmeta{flex:1;min-width:0}
+  .clabel{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#c99f52,#e9cd97);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+  /* tabs */
+  .tabs{
+    margin:20px 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:4px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);
+    border-radius:14px;padding:4px;
+  }
+  .tabs button{
+    appearance:none;border:0;background:none;color:var(--muted);
+    font-family:inherit;font-size:14px;font-weight:600;padding:10px 0;border-radius:11px;cursor:pointer;
+    transition:background .2s,color .2s;
+  }
+  .tabs button[aria-selected="true"]{background:rgba(216,178,106,.14);color:var(--gold2)}
+
+  /* day view */
+  .dayhead{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .date{font-family:'Amiri',serif;font-size:22px;margin:0;color:var(--text);flex:1}
+  .ghost{
+    appearance:none;background:rgba(255,255,255,.05);border:1px solid var(--line);
+    color:var(--muted);font-family:inherit;font-size:12px;padding:6px 11px;border-radius:99px;cursor:pointer;
+  }
+  .ghost:active{transform:scale(.97)}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;
+  }
+  .label{display:block;font-size:13px;color:var(--gold2);font-weight:600;margin-bottom:9px}
+  .opt{font-size:11px;color:var(--muted);font-weight:400}
+  textarea,input[type=text]{
+    width:100%;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);
+    border-radius:14px;color:var(--text);font-family:inherit;font-size:15px;line-height:1.85;
+    padding:12px 13px;resize:vertical;outline:none;transition:border-color .2s,background .2s;
+  }
+  textarea{min-height:132px}
+  textarea::placeholder,input::placeholder{color:#6f6a61}
+  textarea:focus,input[type=text]:focus{border-color:rgba(216,178,106,.45);background:rgba(0,0,0,.3)}
+  .photohd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .photohd .label{margin:0}
+  .photobtn{
+    width:100%;appearance:none;background:rgba(216,178,106,.07);border:1px dashed rgba(216,178,106,.4);
+    color:var(--gold2);font-family:inherit;font-size:14px;font-weight:600;
+    padding:18px 12px;border-radius:14px;cursor:pointer;
+  }
+  .photobtn:active{transform:scale(.99)}
+  .shot{position:relative;border-radius:14px;overflow:hidden;background:#000}
+  .shot img{display:block;width:100%;max-height:320px;object-fit:cover}
+  .shotacts{display:flex;gap:8px;margin-top:10px}
+  .shotacts button{flex:1}
+  .primary{
+    width:100%;appearance:none;border:0;border-radius:16px;cursor:pointer;
+    background:linear-gradient(180deg,#e8cb95,#cda45c);color:#221a0b;
+    font-family:inherit;font-size:16px;font-weight:700;padding:15px;margin-top:4px;
+    box-shadow:0 10px 26px rgba(216,178,106,.16);transition:transform .12s;
+  }
+  .primary:active{transform:scale(.985)}
+  .savestate{text-align:center;font-size:12px;color:var(--ok);height:18px;margin:10px 0 0;opacity:0;transition:opacity .3s}
+  .savestate.on{opacity:1}
+  .emptyhint{color:var(--muted);font-size:13px;margin:0 0 16px;font-weight:300}
+
+  /* year view */
+  .yearhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .yearhead h2{font-family:'Amiri',serif;font-size:24px;margin:0;flex:1}
+  .yearhead .ybtn{width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+  .months{display:grid;gap:12px}
+  .month{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px 12px 12px}
+  .month h3{
+    font-family:'Amiri',serif;font-size:18px;font-weight:700;margin:0 0 10px;
+    display:flex;justify-content:space-between;align-items:baseline;color:var(--text);
+  }
+  .month h3 span{font-family:'Cairo',sans-serif;font-size:11px;color:var(--muted);font-weight:400}
+  .wd,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .wd{margin-bottom:6px}
+  .wd b{text-align:center;font-size:10px;font-weight:400;color:#6f6a61}
+  .d{
+    aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+    border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.028);
+    color:#8b867d;font-size:12.5px;font-family:inherit;cursor:pointer;padding:0;
+    transition:transform .12s,background .2s;
+  }
+  .d:active{transform:scale(.94)}
+  .d.has{
+    background:linear-gradient(180deg,#e9cd97,#c99f52);color:#241b09;font-weight:700;
+    box-shadow:0 3px 12px rgba(216,178,106,.22);
+  }
+  .d.today{border-color:rgba(216,178,106,.75)}
+  .d.future{opacity:.3;cursor:default}
+  .d.blank{background:none;border:0;cursor:default}
+  .legend{display:flex;gap:16px;margin:4px 0 14px;font-size:11px;color:var(--muted);align-items:center}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-inline-end:5px;vertical-align:-1px}
+  .legend .a{background:linear-gradient(180deg,#e9cd97,#c99f52)}
+  .legend .b{background:transparent;border:1px solid rgba(216,178,106,.75)}
+
+  footer{margin-top:26px;text-align:center;font-size:11px;color:#5f5b53;letter-spacing:.18em}
+  .toast{
+    position:fixed;inset-inline:0;bottom:26px;margin:auto;width:max-content;max-width:80%;
+    background:#1d2530;border:1px solid var(--line);color:var(--text);
+    font-size:13px;padding:10px 18px;border-radius:99px;
+    opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:9;
+  }
+  .toast.on{opacity:1;transform:translateY(0)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">دفتر أيام</p>
+    <h1>يوم بيوم</h1>
+    <p class="sub">كل يوم بسطر، والسنة كلها في الآخر</p>
+  </header>
+
+  <div class="counter">
+    <div class="cnum"><span id="countNum">٠</span><small>يوم</small></div>
+    <div class="cmeta">
+      <span class="clabel">وثّقتِ من <span id="yearDays">٣٦٥</span> يوم في <span id="yearLabel">٢٠٢٧</span></span>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button id="tabDay" role="tab" aria-selected="true">النهاردة</button>
+    <button id="tabYear" role="tab" aria-selected="false">السنة</button>
+  </div>
+
+  <section id="viewDay" class="view">
+    <div class="dayhead">
+      <button id="backBtn" class="ghost" hidden>← السنة</button>
+      <p id="dayDate" class="date"></p>
+      <button id="todayBtn" class="ghost" hidden>النهاردة</button>
+    </div>
+
+    <div class="card">
+      <label class="label" for="dayText">إيه اللي حصل النهاردة؟</label>
+      <textarea id="dayText" placeholder="اكتبي يومك بكلامك…"></textarea>
+    </div>
+
+    <div class="card">
+      <label class="label" for="goodText">حاجة حلوة حصلت</label>
+      <input id="goodText" type="text" placeholder="ولو صغيرة…">
+    </div>
+
+    <div class="card">
+      <div class="photohd">
+        <span class="label">صورة النهاردة</span>
+        <span class="opt">اختياري</span>
+      </div>
+      <div id="photoEmpty">
+        <button id="pickPhoto" class="photobtn">+ ضيفي صورة</button>
+      </div>
+      <div id="photoFull" hidden>
+        <div class="shot"><img id="photoImg" alt=""></div>
+        <div class="shotacts">
+          <button id="changePhoto" class="ghost">غيّري الصورة</button>
+          <button id="delPhoto" class="ghost">امسحيها</button>
+        </div>
+      </div>
+      <input id="photoInput" type="file" accept="image/*" hidden>
+    </div>
+
+    <button id="saveBtn" class="primary">احفظي اليوم</button>
+    <p id="saveState" class="savestate">اتحفظ ✓</p>
+  </section>
+
+  <section id="viewYear" class="view" hidden>
+    <div class="yearhead">
+      <button id="prevYear" class="ghost ybtn">›</button>
+      <h2 id="yearTitle">٢٠٢٧</h2>
+      <button id="nextYear" class="ghost ybtn">‹</button>
+    </div>
+    <div class="legend">
+      <span><i class="a"></i>يوم وثّقتيه</span>
+      <span><i class="b"></i>النهاردة</span>
+    </div>
+    <div id="months" class="months"></div>
+  </section>
+
+  <footer>DEV.H.M</footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "yawm-b-yawm:v1";
+  var DB_NAME = "yawm-b-yawm-photos";
+  var entries = {};
+  try { entries = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e){ entries = {}; }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var todayStr = function(){ return keyOf(new Date()); };
+  function keyOf(d){
+    var m = ("0"+(d.getMonth()+1)).slice(-2), day = ("0"+d.getDate()).slice(-2);
+    return d.getFullYear()+"-"+m+"-"+day;
+  }
+  function parseKey(k){ var p = k.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function arNum(n){ return Number(n).toLocaleString("ar-EG", {useGrouping:false}); }
+
+  var current = todayStr();     // the day being edited
+  var viewYear = new Date().getFullYear();
+  var photoURL = null;
+
+  /* ---------- storage ---------- */
+  var dbPromise = null;
+  function db(){
+    if(!dbPromise){
+      dbPromise = new Promise(function(res, rej){
+        if(!("indexedDB" in window)){ rej(new Error("no idb")); return; }
+        var r = indexedDB.open(DB_NAME, 1);
+        r.onupgradeneeded = function(){ r.result.createObjectStore("photos"); };
+        r.onsuccess = function(){ res(r.result); };
+        r.onerror = function(){ rej(r.error); };
+      });
+    }
+    return dbPromise;
+  }
+  function photoPut(k, blob){
+    return db().then(function(d){
+      return new Promise(function(res, rej){
+        var t = d.transaction("photos", "readwrite");
+        t.objectStore("photos").put(blob, k);
+        t.oncomplete = function(){ res(true); };
+        t.onerror = function(){ rej(t.error); };
+      });
+    });
+  }
+  function photoGet(k){
+    return db().then(function(d){
+      return new Promise(function(res, rej){
+        var t = d.transaction("photos", "readonly");
+        var rq = t.objectStore("photos").get(k);
+        rq.onsuccess = function(){ res(rq.result || null); };
+        rq.onerror = function(){ rej(rq.error); };
+      });
+    });
+  }
+  function photoDel(k){
+    return db().then(function(d){
+      return new Promise(function(res, rej){
+        var t = d.transaction("photos", "readwrite");
+        t.objectStore("photos").delete(k);
+        t.oncomplete = function(){ res(true); };
+        t.onerror = function(){ rej(t.error); };
+      });
+    });
+  }
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(entries)); }
+    catch(e){ toast("المساحة اتملت، امسحي صورة قديمة"); }
+  }
+  function hasContent(e){ return !!(e && ((e.day && e.day.trim()) || (e.good && e.good.trim()) || e.photo)); }
+
+  /* ---------- ui bits ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+  }
+  function showSave(){
+    var s = $("saveState"); s.classList.add("on");
+    setTimeout(function(){ s.classList.remove("on"); }, 1600);
+  }
+
+  /* ---------- counter ---------- */
+  function renderCounter(){
+    var y = new Date().getFullYear();
+    var count = 0, days = isLeap(y) ? 366 : 365;
+    for(var k in entries){ if(k.indexOf(y+"-")===0 && hasContent(entries[k])) count++; }
+    $("countNum").textContent = arNum(count);
+    $("yearDays").textContent = arNum(days);
+    $("yearLabel").textContent = arNum(y);
+    $("bar").style.width = Math.min(100, (count/days)*100) + "%";
+  }
+  function isLeap(y){ return (y%4===0 && y%100!==0) || y%400===0; }
+
+  /* ---------- day view ---------- */
+  function openDay(k){
+    current = k;
+    var d = parseKey(k);
+    var isToday = (k === todayStr());
+    $("dayDate").textContent = new Intl.DateTimeFormat("ar-EG", {weekday:"long", day:"numeric", month:"long", year:"numeric"}).format(d);
+    $("backBtn").hidden = false;
+    $("todayBtn").hidden = isToday;
+    $("dayText").value = (entries[k] && entries[k].day) || "";
+    $("goodText").value = (entries[k] && entries[k].good) || "";
+    loadPhoto(k);
+  }
+  function loadPhoto(k){
+    if(photoURL){ URL.revokeObjectURL(photoURL); photoURL = null; }
+    $("photoImg").removeAttribute("src");
+    photoGet(k).then(function(blob){
+      if(current !== k) return;
+      if(blob){
+        photoURL = URL.createObjectURL(blob);
+        $("photoImg").src = photoURL;
+        $("photoFull").hidden = false;
+        $("photoEmpty").hidden = true;
+      } else {
+        $("photoFull").hidden = true;
+        $("photoEmpty").hidden = false;
+      }
+    }).catch(function(){
+      $("photoFull").hidden = true; $("photoEmpty").hidden = false;
+    });
+  }
+
+  function save(silent){
+    var k = current;
+    var e = entries[k] || {};
+    e.day = $("dayText").value;
+    e.good = $("goodText").value;
+    e.updated = Date.now();
+    if(!e.day.trim() && !e.good.trim() && !e.photo) delete entries[k];
+    else entries[k] = e;
+    persist();
+    renderCounter();
+    if(!silent) showSave();
+  }
+
+  var saveTimer = null;
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ save(true); }, 600);
+  }
+
+  /* ---------- photo ---------- */
+  function shrink(file){
+    return new Promise(function(res){
+      if(!window.createImageBitmap) return res(file);
+      createImageBitmap(file).then(function(bmp){
+        var max = 1600;
+        var scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(bmp.width * scale);
+        c.height = Math.round(bmp.height * scale);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        if(bmp.close) bmp.close();
+        c.toBlob(function(b){ res(b || file); }, "image/jpeg", 0.85);
+      }).catch(function(){ res(file); });
+    });
+  }
+  function takePhoto(file){
+    if(!file) return;
+    shrink(file).then(function(blob){
+      return photoPut(current, blob).then(function(){
+        var e = entries[current] || {};
+        e.photo = true;
+        e.updated = Date.now();
+        entries[current] = e;
+        persist();
+        renderCounter();
+        loadPhoto(current);
+        toast("الصورة اتحفظت ✓");
+      });
+    }).catch(function(){ toast("مش عارفة أحفظ الصورة"); });
+  }
+
+  /* ---------- year view ---------- */
+  function renderYear(){
+    var months = [];
+    var monthFmt = new Intl.DateTimeFormat("ar-EG", {month:"long"});
+    var wdNames = ["س","ح","ن","ث","ر","خ","ج"]; // السبت … الجمعة
+    var tKey = todayStr();
+    for(var m=0; m<12; m++){
+      var first = new Date(viewYear, m, 1);
+      var daysIn = new Date(viewYear, m+1, 0).getDate();
+      var offset = (first.getDay() + 1) % 7; // Saturday-first
+      var filled = 0;
+      var cells = "";
+      for(var b=0; b<offset; b++) cells += '<div class="d blank"></div>';
+      for(var day=1; day<=daysIn; day++){
+        var k = viewYear+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+day).slice(-2);
+        var e = entries[k];
+        var cls = "d";
+        var future = k > tKey;
+        if(hasContent(e)){ cls += " has"; filled++; }
+        if(k === tKey) cls += " today";
+        if(future) cls += " future";
+        cells += '<button class="'+cls+'" data-k="'+k+'"'+(future?' disabled':'')+'>'+arNum(day)+'</button>';
+      }
+      months.push(
+        '<div class="month"><h3>'+monthFmt.format(first)+
+        '<span>'+(filled? arNum(filled)+" يوم" : "")+'</span></h3>'+
+        '<div class="wd">'+wdNames.map(function(w){return "<b>"+w+"</b>";}).join("")+'</div>'+
+        '<div class="days">'+cells+'</div></div>'
+      );
+    }
+    $("months").innerHTML = months.join("");
+    $("yearTitle").textContent = arNum(viewYear);
+    $("months").querySelectorAll(".d[data-k]").forEach(function(el){
+      el.addEventListener("click", function(){
+        openDay(el.getAttribute("data-k"));
+        setView("day");
+      });
+    });
+  }
+
+  /* ---------- view switching ---------- */
+  function setView(v){
+    var day = v === "day";
+    $("viewDay").hidden = !day;
+    $("viewYear").hidden = day;
+    $("tabDay").setAttribute("aria-selected", day ? "true" : "false");
+    $("tabYear").setAttribute("aria-selected", day ? "false" : "true");
+    if(!day){ viewYear = parseKey(current).getFullYear(); renderYear(); }
+    window.scrollTo({top:0, behavior:"instant"});
+  }
+
+  /* ---------- wiring ---------- */
+  $("tabDay").addEventListener("click", function(){ setView("day"); });
+  $("tabYear").addEventListener("click", function(){ setView("year"); });
+  $("backBtn").addEventListener("click", function(){ setView("year"); });
+  $("todayBtn").addEventListener("click", function(){ openDay(todayStr()); });
+  $("prevYear").addEventListener("click", function(){ viewYear--; renderYear(); });
+  $("nextYear").addEventListener("click", function(){ viewYear++; renderYear(); });
+
+  $("dayText").addEventListener("input", scheduleSave);
+  $("goodText").addEventListener("input", scheduleSave);
+  $("saveBtn").addEventListener("click", function(){
+    save(false);
+    var e = entries[current];
+    toast(hasContent(e) ? "اليوم اتحفظ ✓" : "لسه فاضي، اكتبي حاجة الأول");
+  });
+
+  $("pickPhoto").addEventListener("click", function(){ $("photoInput").click(); });
+  $("changePhoto").addEventListener("click", function(){ $("photoInput").click(); });
+  $("photoInput").addEventListener("change", function(ev){
+    takePhoto(ev.target.files && ev.target.files[0]);
+    ev.target.value = "";
+  });
+  $("delPhoto").addEventListener("click", function(){
+    photoDel(current).then(function(){
+      if(entries[current]){
+        delete entries[current].photo;
+        if(!(entries[current].day||"").trim() && !(entries[current].good||"").trim()) delete entries[current];
+      }
+      persist(); renderCounter(); loadPhoto(current); toast("الصورة اتمسحت");
+    });
+  });
+
+  window.addEventListener("pagehide", function(){ save(true); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") save(true);
+  });
+
+  /* ---------- boot ---------- */
+  openDay(todayStr());
+  renderCounter();
+  setView("day");
+})();
+</script>
+</body>
+</html>
