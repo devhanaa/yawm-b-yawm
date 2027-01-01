@@ -96,9 +96,9 @@
   textarea,input[type=text]{
     width:100%;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);
     border-radius:14px;color:var(--text);font-family:inherit;font-size:15px;line-height:1.85;
-    padding:12px 13px;resize:vertical;outline:none;transition:border-color .2s,background .2s;
+    padding:12px 13px;resize:none;outline:none;transition:border-color .2s,background .2s;
   }
-  textarea{min-height:132px}
+  textarea{min-height:132px;overflow-y:hidden}
   textarea::placeholder,input::placeholder{color:#6f6a61}
   textarea:focus,input[type=text]:focus{border-color:rgba(216,178,106,.45);background:rgba(0,0,0,.3)}
   .photohd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
@@ -347,6 +347,7 @@
     $("dayDate").textContent = new Intl.DateTimeFormat("ar-EG", {weekday:"long", day:"numeric", month:"long", year:"numeric"}).format(d);
     $("todayBtn").hidden = isToday;
     $("dayText").value = (entries[k] && entries[k].day) || "";
+    autoGrow($("dayText"));
     $("goodText").value = (entries[k] && entries[k].good) || "";
     loadPhoto(k);
   }
@@ -380,6 +381,11 @@
     persist();
     renderCounter();
     if(!silent) showSave();
+  }
+
+  function autoGrow(el){
+    el.style.height = "auto";
+    el.style.height = Math.max(132, el.scrollHeight) + "px";
   }
 
   var saveTimer = null;
@@ -478,7 +484,7 @@
   $("prevYear").addEventListener("click", function(){ viewYear--; renderYear(); });
   $("nextYear").addEventListener("click", function(){ viewYear++; renderYear(); });
 
-  $("dayText").addEventListener("input", scheduleSave);
+  $("dayText").addEventListener("input", function(){ autoGrow($("dayText")); scheduleSave(); });
   $("goodText").addEventListener("input", scheduleSave);
   $("saveBtn").addEventListener("click", function(){
     save(false);
