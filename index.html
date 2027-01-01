@@ -315,6 +315,26 @@
   }
   function hasContent(e){ return !!(e && ((e.day && e.day.trim()) || (e.good && e.good.trim()) || e.photo)); }
 
+  /* a day counts as documented only if its photo is really there:
+     drop photo flags whose image is gone (storage cleared, failed write) */
+  function reconcilePhotos(){
+    var keys = Object.keys(entries).filter(function(k){ return entries[k] && entries[k].photo; });
+    if(!keys.length) return;
+    Promise.all(keys.map(function(k){
+      return photoGet(k).then(function(b){ return {k:k, ok:!!b}; })
+                        .catch(function(){ return {k:k, ok:false}; });
+    })).then(function(res){
+      var changed = false;
+      res.forEach(function(r){
+        if(r.ok || !entries[r.k]) return;
+        delete entries[r.k].photo;
+        if(!(entries[r.k].day||"").trim() && !(entries[r.k].good||"").trim()) delete entries[r.k];
+        changed = true;
+      });
+      if(changed){ persist(); renderCounter(); }
+    });
+  }
+
   /* ---------- ui bits ---------- */
   var toastTimer = null;
   function toast(msg){
@@ -517,6 +537,7 @@
   openDay(todayStr());
   renderCounter();
   setView("day");
+  reconcilePhotos();
 })();
 </script>
 </body>
